@@ -1,0 +1,8 @@
+# One row per APPROVED application. Supervisor columns may be empty (not assigned yet).
+# PL001: both supervisors, no evaluation yet          -> evaluation submitted test (C001)
+# PL002: both supervisors, evaluation EV001 exists    -> duplicate evaluation rejected test (C002)
+# PL003: no supervisors yet                           -> assign academic supervisor, then company supervisor (C003)
+id,applicationId,startDate,academicSupervisorId,companySupervisorId
+PL001,APP001,2026-11-02,A001,C001
+PL002,APP003,2026-11-02,A002,C002
+PL003,APP009,2026-11-02,,

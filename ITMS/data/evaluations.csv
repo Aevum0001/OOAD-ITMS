@@ -1,0 +1,3 @@
+# One final evaluation per placement, by its recorded company supervisor. Scores 1-5.
+id,placementId,evaluatorId,workPerformance,professionalism,communication,comment,submittedOn
+EV001,PL002,C002,4,5,4,"Reliable and detail-oriented; should speak up more in stand-ups.",2026-12-11

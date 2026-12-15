@@ -1,0 +1,209 @@
+@startuml
+title ITMS - Architecture: boundary / control / data / entity
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+hide empty members
+skinparam linetype ortho
+
+skinparam class<<entity>> {
+  BackgroundColor #FFF6D6
+}
+skinparam class<<control>> {
+  BackgroundColor #E3F4E1
+}
+skinparam class<<boundary>> {
+  BackgroundColor #E1EEFB
+}
+skinparam class<<data>> {
+  BackgroundColor #ECECEC
+}
+skinparam class<<enum>> {
+  BackgroundColor #FBE9F2
+}
+package "itms" {
+class Main {
+  {static} + main(args : String[])
+}
+class AppModules {
+  {static} + registerAll()
+}
+}
+
+package "itms.boundary" {
+class RoleSelectionFrame <<boundary>> {
+  - store : DataStore
+  - dataDirectory : Path
+  - openSelected()
+  - reloadSampleData()
+  + onDataChanged(e : DataChangeEvent)
+}
+class DashboardFrame <<boundary>> {
+  - user : User
+  + getUser() : User
+}
+class DashboardRegistry <<boundary>> {
+  {static} - FACTORIES : Map<Role, Function<User, JComponent>>
+  {static} + register(role : Role, type : Class<T>, factory : Function<T, JComponent>)
+  {static} + createDashboard(u : User) : JComponent
+}
+abstract class BasePanel <<boundary>> {
+  # store : DataStore
+  {abstract} # refresh()
+  # isInterestedIn(e : DataChangeEvent) : boolean
+  + onDataChanged(e : DataChangeEvent)
+  # runAction(a : Runnable) : boolean
+  # showError(msg : String)
+  # confirm(q : String) : boolean
+}
+class PlaceholderPanel <<boundary>> {
+  # refresh()
+}
+class ListTableModel<T> <<boundary>> {
+  - rows : List<T>
+  + addColumn(name : String, getter : Function<T, ?>) : ListTableModel<T>
+  + setRows(rows : List<T>)
+  + getSelected(t : JTable) : T
+}
+}
+
+package "itms.control" {
+class ApplicationController <<control>> {
+  + getAvailableOpportunities() : List<Opportunity>
+  + apply(s : Student, o : Opportunity) : Application
+  + getApplicationsOf(s : Student) : List<Application>
+}
+class ApprovalController <<control>> {
+  + getPendingApplications() : List<Application>
+  + approve(a : Application) : Placement
+  + reject(a : Application)
+  + validateCapacity(o : Opportunity)
+}
+class OpportunityController <<control>> {
+  + createCompany(name, industry : String) : Company
+  + updateCompany(c : Company, name, industry : String)
+  + createOpportunity(c : Company, position : String, capacity : int) : Opportunity
+  + updateOpportunity(o : Opportunity, c : Company, position : String, capacity : int)
+}
+class PlacementController <<control>> {
+  + assignAcademicSupervisor(p : Placement, a : AcademicSupervisor)
+  + assignCompanySupervisor(actor : AcademicSupervisor, p : Placement, c : CompanySupervisor)
+}
+class ReportController <<control>> {
+  + submitReport(s : Student, week : int, summary : String, revisionOf : WeeklyReport) : WeeklyReport
+  + getReportsOf(s : Student) : List<WeeklyReport>
+  + getReportsFor(a : AcademicSupervisor) : List<WeeklyReport>
+  + reviewReport(a : AcademicSupervisor, r : WeeklyReport, s : ReportStatus, feedback : String)
+}
+class EvaluationController <<control>> {
+  + getAssignedPlacements(c : CompanySupervisor) : List<Placement>
+  + submitEvaluation(c : CompanySupervisor, p : Placement, work, prof, comm : int, comment : String) : Evaluation
+}
+class SummaryController <<control>> {
+  + getSummary() : Summary
+}
+class Summary <<control>> {
+  - totalApplications : int
+  - pending/approved/rejected/cancelledApplications : int
+  - approvedPlacements : int
+  - reviewedReports : int
+  - finalEvaluations : int
+  + getters
+}
+}
+
+package "itms.data" {
+class DataStore <<data>> {
+  {static} - instance : DataStore
+  - users, companies, opportunities, applications, placements : Map<String, ...>
+  - listeners : List<DataChangeListener>
+  - idGenerator : IdGenerator
+  - clock : Clock
+  {static} + getInstance() : DataStore
+  + addListener(l : DataChangeListener)
+  + removeListener(l : DataChangeListener)
+  + markUpdated(entity : Object)
+  + addUser / addCompany / addOpportunity / addApplication(...)
+  + addPlacement / addReport / addEvaluation(...)
+  + findUser(id : String, type : Class<T>) : Optional<T>
+  + find... / get...(...)  (one per entity)
+  + getApplicationsOf(s : Student) : List<Application>
+  + findPlacementOf(s : Student) : Optional<Placement>
+  + getPlacementsSupervisedBy(a : AcademicSupervisor) : List<Placement>
+  + getPlacementsOf(c : CompanySupervisor) : List<Placement>
+  + countApprovedApplications(o : Opportunity) : int
+  + isFull(o : Opportunity) : boolean
+  + getRemainingCapacity(o : Opportunity) : int
+  + nextApplicationId() ... nextEvaluationId() : String
+  + today() : LocalDate
+  + clear()
+}
+interface DataChangeListener <<data>> {
+  + onDataChanged(e : DataChangeEvent)
+}
+class DataChangeEvent <<data>> {
+  - kind : Kind
+  - entity : Object
+  + concerns(type : Class<?>) : boolean
+}
+class IdGenerator <<data>> {
+  - highestByPrefix : Map<String, Integer>
+  + register(id : String)
+  + next(prefix : String) : String
+}
+class CsvDataLoader <<data>> {
+  - dataDirectory : Path
+  + loadInto(store : DataStore)
+}
+class CsvReader <<data>> {
+  {static} + read(file : Path) : List<CsvRow>
+}
+class CsvRow <<data>> {
+  - fileName : String
+  - lineNumber : int
+  + require(col : String) : String
+  + requireInt(col) : int
+  + requireDate(col) : LocalDate
+}
+class DataLoadException <<data>> {
+}
+}
+
+package "itms.entity" {
+class "Entity classes\n(see entity model diagram)" as ENTITIES <<entity>> {
+}
+class Validation <<entity>> {
+  {static} + requireText(v, field : String, max : int) : String
+  {static} + requireRange(v, min, max : int, field) : int
+  {static} + requireId(id, field) : String
+}
+class RuleViolationException <<entity>> {
+}
+}
+
+BasePanel <|-- PlaceholderPanel
+DataChangeListener <|.. BasePanel
+DataChangeListener <|.. RoleSelectionFrame
+DataStore "1" --> "0..*" DataChangeListener : notifies
+DataStore "1" *-- "1" IdGenerator
+DataStore ..> DataChangeEvent : sends
+CsvDataLoader ..> CsvReader : uses
+CsvReader ..> CsvRow : creates
+CsvDataLoader ..> DataStore : fills
+SummaryController ..> Summary : creates
+RoleSelectionFrame ..> DashboardFrame : opens
+DashboardFrame ..> DashboardRegistry : asks for dashboard
+DashboardRegistry ..> PlaceholderPanel : fallback
+AppModules ..> DashboardRegistry : registers modules
+Main ..> CsvDataLoader
+Main ..> RoleSelectionFrame : shows
+BasePanel "0..*" --> "1" DataStore : observes
+ApplicationController --> "1" DataStore
+ApprovalController --> "1" DataStore
+OpportunityController --> "1" DataStore
+PlacementController --> "1" DataStore
+ReportController --> "1" DataStore
+EvaluationController --> "1" DataStore
+SummaryController --> "1" DataStore
+DataStore "1" --> "0..*" ENTITIES : holds
+Validation ..> RuleViolationException : throws
+@enduml

@@ -1,0 +1,8 @@
+# capacity = number of internship slots. Used slots are derived from APPROVED applications.
+# OPP002 and OPP004 are already full (used for the capacity-rejection test).
+id,companyId,position,capacity
+OPP001,CMP001,Software Engineering Intern,2
+OPP002,CMP001,QA Automation Intern,1
+OPP003,CMP002,Data Analyst Intern,2
+OPP004,CMP003,Network Security Intern,1
+OPP005,CMP004,IT Support Intern,3

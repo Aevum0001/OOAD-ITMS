@@ -1,0 +1,20 @@
+# Sample accounts for the role-selection screen (no passwords: authentication is out of scope).
+# role: STUDENT | ACADEMIC_SUPERVISOR | COMPANY_SUPERVISOR | COORDINATOR
+# detail: programme (student), department (academic supervisor), job title (company supervisor); empty for coordinator
+# companyId: only for COMPANY_SUPERVISOR
+id,role,name,email,detail,companyId
+S001,STUDENT,Aisyah Rahman,s001@student.itms.test,Software Engineering,
+S002,STUDENT,Daniel Lim,s002@student.itms.test,Software Engineering,
+S003,STUDENT,Priya Nair,s003@student.itms.test,Data Science,
+S004,STUDENT,Muhammad Hafiz,s004@student.itms.test,Cybersecurity,
+S005,STUDENT,Chen Wei Ling,s005@student.itms.test,Cybersecurity,
+S006,STUDENT,Farah Iskandar,s006@student.itms.test,Information Systems,
+A001,ACADEMIC_SUPERVISOR,Dr. Tan Mei Ling,a001@staff.itms.test,Faculty of Computing and Informatics,
+A002,ACADEMIC_SUPERVISOR,Dr. Rajesh Kumar,a002@staff.itms.test,Faculty of Computing and Informatics,
+A003,ACADEMIC_SUPERVISOR,Ms. Nurul Huda,a003@staff.itms.test,Faculty of Computing and Informatics,
+C001,COMPANY_SUPERVISOR,Kevin Ong,kevin.ong@technova.itms.test,Engineering Manager,CMP001
+C002,COMPANY_SUPERVISOR,Siti Aminah,siti.aminah@technova.itms.test,QA Lead,CMP001
+C003,COMPANY_SUPERVISOR,Jason Teoh,jason.teoh@kopidata.itms.test,Security Lead,CMP003
+C004,COMPANY_SUPERVISOR,Lee Hui Min,huimin.lee@greengrid.itms.test,Data Team Lead,CMP002
+C005,COMPANY_SUPERVISOR,Ahmad Faizal,ahmad.faizal@harbour.itms.test,IT Manager,CMP004
+CO001,COORDINATOR,Pn. Zarina Yusof,zarina.yusof@staff.itms.test,,

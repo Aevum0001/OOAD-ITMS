@@ -1,0 +1,6 @@
+# Sample companies (fictional). Coordinator can add/edit more at runtime.
+id,name,industry
+CMP001,TechNova Solutions Sdn Bhd,Software
+CMP002,GreenGrid Energy Sdn Bhd,Energy
+CMP003,Kopi Data Analytics Sdn Bhd,Data Analytics
+CMP004,Harbour Logistics Sdn Bhd,Logistics

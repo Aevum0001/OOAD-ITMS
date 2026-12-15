@@ -1,0 +1,7 @@
+# status: PENDING | REVIEWED | REVISION_REQUIRED. reviewedOn required unless PENDING.
+# revisionOfId: earlier report (same placement + week) that was REVISION_REQUIRED; empty for a first submission.
+# RPT002 is PENDING -> report reviewed test (A001). RPT003 is REVISION_REQUIRED -> resubmit-as-revision demo (S002).
+id,placementId,weekNumber,activitySummary,submittedOn,revisionOfId,status,feedback,reviewedOn
+RPT001,PL001,1,"Onboarding, set up development environment and studied the codebase.",2026-11-09,,REVIEWED,"Good start. Keep notes on the architecture.",2026-11-11
+RPT002,PL001,2,"Implemented login form validation and wrote unit tests for it.",2026-11-16,,PENDING,,
+RPT003,PL002,1,"Learned the test plan template.",2026-11-09,,REVISION_REQUIRED,"Too brief - list the test cases you wrote and what you learned.",2026-11-12

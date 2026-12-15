@@ -1,0 +1,63 @@
+package itms.boundary;
+
+import itms.control.ApplicationController;
+import itms.data.DataChangeEvent;
+import itms.entity.Application;
+import itms.entity.Opportunity;
+import itms.entity.Student;
+
+import javax.swing.JButton;
+import javax.swing.JScrollPane;
+import javax.swing.JSplitPane;
+import javax.swing.JTable;
+import java.awt.BorderLayout;
+
+public class StudentDashboard extends BasePanel {
+
+    private static final long serialVersionUID = 1L;
+
+    private final transient Student student;
+    private final transient ApplicationController controller = new ApplicationController();
+    private final ListTableModel<Opportunity> opportunities = new ListTableModel<Opportunity>()
+            .addColumn("ID", Opportunity::getId)
+            .addColumn("Position", Opportunity::getPosition)
+            .addColumn("Company", o -> o.getCompany().getName())
+            .addColumn("Slots left", o -> store.getRemainingCapacity(o));
+    private final ListTableModel<Application> applications = new ListTableModel<Application>()
+            .addColumn("ID", Application::getId)
+            .addColumn("Opportunity", a -> a.getOpportunity().getDisplayLabel())
+            .addColumn("Status", Application::getStatus);
+    private final JTable opportunityTable = new JTable(opportunities);
+
+    public StudentDashboard(Student student) {
+        this.student = student;
+        setLayout(new BorderLayout());
+        JButton apply = new JButton("Apply for selected opportunity");
+        apply.addActionListener(e -> {
+            Opportunity selected = opportunities.getSelected(opportunityTable);
+            if (selected == null) {
+                showError("Select an opportunity first.");
+                return;
+            }
+            if (runAction(() -> controller.apply(student, selected))) {
+                showInfo("Application submitted.");
+            }
+        });
+        JSplitPane split = new JSplitPane(JSplitPane.VERTICAL_SPLIT,
+                new JScrollPane(opportunityTable), new JScrollPane(new JTable(applications)));
+        split.setResizeWeight(0.5);
+        add(split, BorderLayout.CENTER);
+        add(apply, BorderLayout.SOUTH);
+    }
+
+    @Override
+    protected boolean isInterestedIn(DataChangeEvent event) {
+        return event.concerns(Application.class) || event.concerns(Opportunity.class);
+    }
+
+    @Override
+    protected void refresh() {
+        opportunities.setRows(controller.getAvailableOpportunities());
+        applications.setRows(controller.getApplicationsOf(student));
+    }
+}

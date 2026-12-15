@@ -1,0 +1,158 @@
+@startuml
+title ITMS - Entity model (shared classes)
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+hide empty members
+skinparam linetype ortho
+
+skinparam class<<entity>> {
+  BackgroundColor #FFF6D6
+}
+skinparam class<<control>> {
+  BackgroundColor #E3F4E1
+}
+skinparam class<<boundary>> {
+  BackgroundColor #E1EEFB
+}
+skinparam class<<data>> {
+  BackgroundColor #ECECEC
+}
+skinparam class<<enum>> {
+  BackgroundColor #FBE9F2
+}
+abstract class User <<entity>> {
+  - id : String
+  - name : String
+  - email : String
+  {abstract} + getRole() : Role
+  {abstract} + getProfileSummary() : String
+  + getDisplayLabel() : String
+}
+class Student <<entity>> {
+  - programme : String
+  + getRole() : Role
+  + getProfileSummary() : String
+}
+class AcademicSupervisor <<entity>> {
+  - department : String
+  + getRole() : Role
+  + getProfileSummary() : String
+}
+class CompanySupervisor <<entity>> {
+  - jobTitle : String
+  + getRole() : Role
+  + getProfileSummary() : String
+  + getCompany() : Company
+}
+class Coordinator <<entity>> {
+  + getRole() : Role
+  + getProfileSummary() : String
+}
+class Company <<entity>> {
+  - id : String
+  - name : String
+  - industry : String
+  + setName(name : String)
+  + setIndustry(industry : String)
+}
+class Opportunity <<entity>> {
+  - id : String
+  - position : String
+  - capacity : int
+  + setCompany(c : Company)
+  + setPosition(p : String)
+  + setCapacity(n : int)
+}
+class Application <<entity>> {
+  - id : String
+  - status : ApplicationStatus
+  - appliedOn : LocalDate
+  - decidedOn : LocalDate
+  + approve(on : LocalDate)
+  + reject(on : LocalDate)
+  + cancel(on : LocalDate)
+  + isPending() : boolean
+  + isApproved() : boolean
+}
+class Placement <<entity>> {
+  - id : String
+  - startDate : LocalDate
+  + getStudent() : Student
+  + getOpportunity() : Opportunity
+  + getCompany() : Company
+  + assignAcademicSupervisor(s : AcademicSupervisor)
+  + assignCompanySupervisor(s : CompanySupervisor)
+  + isSupervisedBy(s : AcademicSupervisor) : boolean
+  + isCompanySupervisedBy(s : CompanySupervisor) : boolean
+  + addReport(r : WeeklyReport)
+  + getReportsForWeek(week : int) : List<WeeklyReport>
+  + getLatestReportForWeek(week : int) : Optional<WeeklyReport>
+  + attachEvaluation(e : Evaluation)
+  + hasEvaluation() : boolean
+}
+class WeeklyReport <<entity>> {
+  - id : String
+  - weekNumber : int
+  - activitySummary : String
+  - submittedOn : LocalDate
+  - status : ReportStatus
+  - feedback : String
+  - reviewedOn : LocalDate
+  + review(s : ReportStatus, feedback : String, on : LocalDate)
+  + isRevision() : boolean
+  + getStudent() : Student
+}
+class Evaluation <<entity>> {
+  - id : String
+  - workPerformance : int
+  - professionalism : int
+  - communication : int
+  - comment : String
+  - submittedOn : LocalDate
+  + getScore(c : EvaluationCriterion) : int
+  + getTotalScore() : int
+  + getAverageScore() : double
+}
+class UserFactory {
+  {static} + create(role : Role, id, name, email, detail : String, company : Company) : User
+}
+enum Role {
+  STUDENT
+  ACADEMIC_SUPERVISOR
+  COMPANY_SUPERVISOR
+  COORDINATOR
+}
+enum ApplicationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+}
+enum ReportStatus {
+  PENDING
+  REVIEWED
+  REVISION_REQUIRED
+}
+enum EvaluationCriterion {
+  WORK_PERFORMANCE
+  PROFESSIONALISM
+  COMMUNICATION
+}
+
+User <|-- Student
+User <|-- AcademicSupervisor
+User <|-- CompanySupervisor
+User <|-- Coordinator
+CompanySupervisor "0..*" --> "1" Company : works at
+Opportunity "0..*" --> "1" Company : offered by
+Application "0..*" --> "1" Student : applicant
+Application "0..*" --> "1" Opportunity : for
+Placement "0..1" --> "1" Application : approved application
+Placement "0..*" --> "0..1" AcademicSupervisor : academic supervisor
+Placement "0..*" --> "0..1" CompanySupervisor : company supervisor
+Placement "1" *-- "0..*" WeeklyReport : reports
+Placement "1" *-- "0..1" Evaluation : final evaluation
+WeeklyReport "0..1" --> "0..1" WeeklyReport : revisionOf
+Evaluation "0..*" --> "1" CompanySupervisor : evaluator
+UserFactory ..> User : creates
+@enduml
